@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>İNM 101 - Temel Bilgisayar ve Algoritma Sınavı</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Üst Sabit Bar */
+    header {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--surface-border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .header-title { font-size: 1.1rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+    .badge-practice {
+      background: #ecfdf5;
+      border: 1px solid var(--success);
+      color: var(--success);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .badge-warning-penalty {
+      background: #fef2f2;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-left: 8px;
+    }
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--warning);
+    }
+
+    /* Ana Konteyner */
+    main {
+      flex: 1;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 16px 80px;
+    }
+
+    /* Kart Yapıları */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    /* Yükleniyor Göstergesi */
+    .loading-state { text-align: center; padding: 80px 20px; }
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid var(--surface-border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 20px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Giriş Ekranı */
+    .login-container { max-width: 480px; margin: 40px auto; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 8px; color: var(--text-muted); }
+    .form-control {
+      width: 100%;
+      padding: 12px 16px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      color: #0f172a;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-control:focus { border-color: var(--primary); }
+
+    /* Butonlar */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #059669; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-secondary { background: #e2e8f0; color: #334155; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-full { width: 100%; }
+
+    /* Soru Kartları */
+    .question-card {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      transition: border-color 0.2s;
+    }
+    .question-card:focus-within { border-color: var(--primary); }
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .question-tag {
+      background: #eff6ff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #bfdbfe;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .question-text {
+      font-size: 1.05rem;
+      font-weight: 500;
+      margin-bottom: 18px;
+      white-space: pre-line;
+      color: #0f172a;
+    }
+
+    /* Çoktan Seçmeli ve Doğru/Yanlış Seçenekleri */
+    .option-group { display: flex; flex-direction: column; gap: 10px; }
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 14px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .option-item:hover { border-color: var(--primary); background: #f0f7ff; }
+    .option-item input[type="radio"] { margin-top: 4px; accent-color: var(--primary); }
+    .option-label { flex: 1; font-size: 0.95rem; cursor: pointer; color: #0f172a; }
+
+    /* Boşluk Doldurma */
+    .blank-input {
+      width: 100%;
+      padding: 12px 16px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      color: #0f172a;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      outline: none;
+    }
+    .blank-input:focus { border-color: var(--primary); }
+
+    /* Kod Bloğu */
+    .code-container {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 16px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      line-height: 1.8;
+      margin: 14px 0;
+      overflow-x: auto;
+      color: #0f172a;
+    }
+
+    /* İlerleme ve Alt Bar */
+    .footer-bar {
+      position: sticky;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--surface-border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0 -16px -80px;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+    }
+    .progress-info { font-size: 0.95rem; color: var(--text-muted); font-weight: 600; }
+
+    /* Sonuç Ekranı */
+    .score-banner {
+      text-align: center;
+      padding: 36px 20px;
+      background: linear-gradient(135deg, rgba(37,99,235,0.06), rgba(22,163,74,0.06));
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+    }
+    .score-circle {
+      font-size: 3.5rem;
+      font-weight: 800;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--primary);
+      margin: 10px 0;
+    }
+    .review-item {
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      background: #ffffff;
+      border: 1px solid var(--surface-border);
+      border-left: 5px solid #94a3b8;
+    }
+    .review-correct { border-left-color: var(--success); }
+    .review-wrong { border-left-color: var(--danger); }
+
+    /* Bildirim Kutusu */
+    .alert {
+      padding: 14px 18px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .alert-warning { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+    .alert-danger { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+
+    /* Güvenlik Modal Overlay */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 12px;
+      max-width: 500px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+      border: 2px solid #ef4444;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Üst Bar -->
+  <header>
+    <div class="header-title">
+      <span>🎓</span>
+      <span id="examTitleHeader">İNM 101 - Sınav Sistemi</span>
+      <span id="practiceBadge" class="badge-practice" style="display: none;">🎯 DENEME MODU</span>
+      <span id="violationBadge" class="badge-warning-penalty" style="display: none;">⚠️ İHLAL: 0/3</span>
+    </div>
+    <div id="timerContainer" class="timer-box" style="display: none;">
+      <span>⏳</span>
+      <span id="timerText">40:00</span>
+    </div>
+  </header>
+
+  <!-- Güvenlik & İhlal / Erken Çıkış Modal Penceresi -->
+  <div id="securityModal" class="modal-overlay">
+    <div class="modal-box">
+      <div id="modalHeader" style="font-size: 1.25rem; font-weight: 800; color: #dc2626; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+        <span id="modalIcon">⚠️</span>
+        <span id="modalTitle">KURAL İHLALİ TESPİT EDİLDİ!</span>
+      </div>
+      <div id="modalBody" style="font-size: 0.95rem; line-height: 1.6; color: #334155; margin-bottom: 20px;"></div>
+      <div id="modalActions" style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button id="modalBtnCancel" class="btn btn-secondary" style="display: none;">Vazgeç, Sınava Devam Et</button>
+        <button id="modalBtnConfirm" class="btn btn-danger">Anladım</button>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- 1. Yükleniyor Durumu -->
+    <div id="loadingView" class="loading-state">
+      <div class="spinner"></div>
+      <h3 style="margin-bottom: 8px;">Sınav Sistemi Yükleniyor...</h3>
+      <p style="color: var(--text-muted);">Veriler hazırlanıyor, lütfen bekleyiniz.</p>
+    </div>
+
+    <!-- 1b. Sınav Zamanı Dışı Ekranı -->
+    <div id="closedView" class="card login-container" style="display: none; text-align: center;">
+      <h2 id="closedTitle" style="font-size: 1.4rem; margin-bottom: 10px;"></h2>
+      <p id="closedText" style="color: var(--text-muted); font-size: 0.95rem;"></p>
+    </div>
+
+    <!-- 2. Giriş Ekranı (Gerçek Sınav Modunda Kullanılır) -->
+    <div id="loginView" class="card login-container" style="display: none;">
+      <h2 style="font-size: 1.4rem; margin-bottom: 10px; text-align: center;">Öğrenci Girişi</h2>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 24px; text-align: center;">
+        Sınavı başlatmak için listeden adınızı veya öğrenci numaranızı seçiniz.
+      </p>
+
+      <div class="form-group">
+        <label for="studentSelect">Öğrenci Seçimi:</label>
+        <select id="studentSelect" class="form-control">
+          <option value="">-- Lütfen Kendinizi Seçiniz --</option>
+        </select>
+      </div>
+
+      <button id="btnStartRealExam" class="btn btn-primary btn-full" disabled>
+        Sınavı Başlat 🚀
+      </button>
+    </div>
+
+    <!-- 3. Sınav Soruları Ekranı -->
+    <div id="examView" style="display: none;">
+      
+      <!-- Sınav Kuralları Mini Hatırlatma Barı -->
+      <div class="alert alert-warning" style="margin-bottom: 20px;">
+        <span>⚠️</span>
+        <span>
+          <strong>DİKKAT:</strong> Sınav esnasında sekme değiştirmek, başka pencereye geçmek veya ekrandan ayrılmak kural ihlalidir. 
+          Her ayrılışta sürenizden <strong>30 saniye kesilir</strong>. <strong>3. ihlalde sınavınız derhal sonlandırılır</strong> ve öğretim üyesine gönderilir.
+        </span>
+      </div>
+
+      <div id="questionsContainer"></div>
+
+      <!-- Alt Gönderme Barı -->
+      <div class="footer-bar">
+        <div id="answeredCounter" class="progress-info">0 / 0 Soru Cevaplandı</div>
+        <button id="btnSubmitExam" class="btn btn-success" onclick="submitExam()">
+          Sınavı Tamamla ve Gönder ✅
+        </button>
+      </div>
+    </div>
+
+    <!-- 4. Sonuç Ekranı -->
+    <div id="resultView" style="display: none;">
+      <div class="score-banner">
+        <h2>Sınav Tamamlandı!</h2>
+        <div id="totalScoreText" class="score-circle">--</div>
+        <p id="resultSubtitle" style="color: var(--text-muted);">Puanınız hesaplandı.</p>
+      </div>
+
+      <!-- Deneme Modu Erken Çıkış Bilgilendirmesi -->
+      <div id="practiceNoticeBanner" class="alert alert-info" style="display: none;">
+        <span>ℹ️</span>
+        <span id="practiceNoticeText"></span>
+      </div>
+
+      <div id="resultDetailsContainer"></div>
+
+      <div style="margin-top: 30px; text-align: center;">
+        <button id="btnRestartPractice" class="btn btn-primary" onclick="restartPractice()" style="display: none;">
+          🔄 Yeni Deneme Sınavı Başlat
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script>
+    // Global Durum Değişkenleri
+    let appState = {
+      isPractice: true,
+      duration: 40,
+      examName: "İNM 101 Sınavı",
+      students: [],
+      currentStudent: null,
+      questions: [],
+      examStartTime: null,
+      timerInterval: null,
+      remainingSeconds: 0,
+      windowEndMs: null,
+      serverOffsetMs: 0,
+      isExamActive: false,
+      isSubmitting: false,
+      isModalOpen: false,
+      tabViolationCount: 0
+    };
+
+    let modalConfirmCallback = null;
+    let modalCancelCallback = null;
+
+    // Modal Yönetimi
+    function showSecurityModal(options) {
+      const modal = document.getElementById("securityModal");
+      document.getElementById("modalTitle").innerHTML = options.title || "Bildirim";
+      document.getElementById("modalBody").innerHTML = options.body || "";
+      
+      const confirmBtn = document.getElementById("modalBtnConfirm");
+      confirmBtn.innerText = options.confirmText || "Tamam";
+      confirmBtn.className = options.confirmBtnClass || "btn btn-danger";
+      
+      const cancelBtn = document.getElementById("modalBtnCancel");
+      if (options.showCancel) {
+        cancelBtn.style.display = "inline-flex";
+        cancelBtn.innerText = options.cancelText || "Vazgeç";
+      } else {
+        cancelBtn.style.display = "none";
+      }
+
+      modalConfirmCallback = options.onConfirm || null;
+      modalCancelCallback = options.onCancel || null;
+      
+      modal.style.display = "flex";
+      appState.isModalOpen = true;
+    }
+
+    function closeSecurityModal() {
+      document.getElementById("securityModal").style.display = "none";
+      setTimeout(() => { appState.isModalOpen = false; }, 300);
+    }
+
+    document.getElementById("modalBtnConfirm").onclick = function() {
+      if (modalConfirmCallback) {
+        const cb = modalConfirmCallback;
+        modalConfirmCallback = null;
+        cb();
+      } else {
+        closeSecurityModal();
+      }
+    };
+
+    document.getElementById("modalBtnCancel").onclick = function() {
+      if (modalCancelCallback) {
+        const cb = modalCancelCallback;
+        modalCancelCallback = null;
+        cb();
+      } else {
+        closeSecurityModal();
+      }
+    };
+
+    // Sınav Güvenlik Korumaları (Sekme Değiştirme ve Sayfayı Kapatma)
+    function setupIntegrityGuards() {
+      // 1. Sekme / Odak Kaybı Koruması
+      const handleFocusLost = function() {
+        if (!appState.isExamActive || appState.isSubmitting || appState.isModalOpen) return;
+
+        appState.tabViolationCount++;
+
+        // 30 saniye ceza kes
+        appState.remainingSeconds = Math.max(0, appState.remainingSeconds - 30);
+        updateTimerDisplay();
+
+        const violationBadge = document.getElementById("violationBadge");
+        violationBadge.style.display = "inline-block";
+        violationBadge.innerText = `⚠️ İHLAL: ${appState.tabViolationCount}/3 (-${appState.tabViolationCount * 30}sn)`;
+
+        if (appState.tabViolationCount < 3) {
+          showSecurityModal({
+            title: "⚠️ DİKKAT: KURAL İHLALİ!",
+            body: `Sınav ekranından ayrıldınız veya başka bir sekmeye / uygulamaya geçtiniz!<br><br>
+                   <div style="background: #fef2f2; border: 1px solid #fecaca; padding: 12px; border-radius: 8px; color: #991b1b; font-weight: 600;">
+                     ⏱️ CEZA: Sınav sürenizden 30 SANİYE KESİLMİŞTİR!
+                   </div><br>
+                   Toplam İhlal Sayısı: <strong>${appState.tabViolationCount} / 3</strong><br>
+                   <small style="color: #64748b;">(3. ihlal gerçekleştiğinde sınavınız derhal otomatik sonlandırılacak ve mevcut puanınız sisteme/öğretim üyesine iletilecektir!)</small>`,
+            confirmText: "Anladım, Sınava Devam Et",
+            onConfirm: function() {
+              closeSecurityModal();
+            }
+          });
+        } else {
+          // 3. İhlal: Sınavı derhal sonlandır
+          if (appState.timerInterval) clearInterval(appState.timerInterval);
+          showSecurityModal({
+            title: "⛔ SINAVINIZ SONLANDIRILDI (3 İHLAL)!",
+            body: `Sınav ekranından <strong>3 defa ayrıldığınız</strong> tespit edilmiştir.<br><br>
+                   <div style="background: #fef2f2; border: 1px solid #fecaca; padding: 12px; border-radius: 8px; color: #991b1b; font-weight: 700;">
+                     🚫 Sınavınız kural ihlali nedeniyle derhal sonlandırılmıştır.
+                   </div><br>
+                   Mevcut cevaplarınız değerlendirilmek üzere sisteme ve öğretim üyesine gönderilmektedir.`,
+            confirmText: "Tamam ve Gönder",
+            onConfirm: function() {
+              closeSecurityModal();
+              executeSubmitExam("3 Kez Sekme Değiştirme İhlali Nedeniyle Sonlandırıldı");
+            }
+          });
+        }
+      };
+
+      window.addEventListener('blur', handleFocusLost);
+      document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+          handleFocusLost();
+        }
+      });
+
+      // 2. Pencereyi / Sekmeyi Kapatma Koruması (beforeunload)
+      window.addEventListener('beforeunload', function(e) {
+        if (appState.isExamActive && !appState.isSubmitting) {
+          const msg = "Sınavı sonlandırırsanız bu şekilde sınav öğretim üyesine gönderilir. Onaylıyor musunuz?";
+          e.preventDefault();
+          e.returnValue = msg;
+          return msg;
+        }
+      });
+    }
+
+    // Sayfa Yüklendiğinde Başlat
+    window.onload = function() {
+      setupIntegrityGuards();
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(onInitialDataLoaded)
+          .withFailureHandler(onServerError)
+          .getInitialData();
+      } else {
+        // Yerel test simülasyonu
+        console.warn("Google Script ortamı bulunamadı, yerel deneme modunda çalışılıyor.");
+        onInitialDataLoaded({
+          duration: 40,
+          isPractice: true,
+          directStart: true,
+          examName: "İNM 101 - Deneme Sınavı",
+          defaultStudent: { name: "Deneme Öğrencisi", no: "DENEME", sube: "Deneme" },
+          students: []
+        });
+      }
+    };
+
+    function onInitialDataLoaded(data) {
+      // Sunucuda MOD=deneme ise öğrenci özel deneme sayfasına yönlendir
+      if (data.isPractice) { location.replace("deneme.html"); return; }
+      appState.isPractice = data.isPractice;
+      appState.duration = data.duration || 40;
+      appState.examName = data.examName || "İNM 101 Sınavı";
+      appState.students = data.students || [];
+
+      document.getElementById("examTitleHeader").innerText = appState.examName;
+
+      const zaman = data.zaman;
+      if (!appState.isPractice && zaman) {
+        appState.serverOffsetMs = zaman.serverNowMs - Date.now();
+        appState.windowEndMs = zaman.endMs;
+        if (zaman.durum === "oncesi" || zaman.durum === "sonrasi") {
+          showClosedView(zaman);
+          return;
+        }
+      }
+
+      if (appState.isPractice || data.directStart) {
+        document.getElementById("practiceBadge").style.display = "inline-block";
+        appState.currentStudent = data.defaultStudent || { name: "Deneme Öğrencisi", no: "DENEME", sube: "Deneme" };
+        startExamForStudent(appState.currentStudent);
+      } else {
+        setupLoginView();
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function formatZaman(ms) {
+      return new Date(ms).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function showClosedView(zaman) {
+      document.getElementById("loadingView").style.display = "none";
+      document.getElementById("loginView").style.display = "none";
+      document.getElementById("closedView").style.display = "block";
+      const title = document.getElementById("closedTitle");
+      const text = document.getElementById("closedText");
+
+      if (zaman.durum === "oncesi") {
+        title.innerText = "⏳ Sınav Henüz Başlamadı";
+        text.innerText = "Sınav başlangıç saati: " + formatZaman(zaman.startMs) + ". Bu sayfa saat gelince otomatik olarak açılır, sayfayı kapatmayınız.";
+        // Başlangıç saatinde sunucudan durumu yeniden sor (setTimeout üst sınırı aşılmasın diye 1 saatle sınırla)
+        const bekle = Math.min(Math.max(zaman.startMs - (Date.now() + appState.serverOffsetMs), 1000), 3600000);
+        setTimeout(() => {
+          document.getElementById("closedView").style.display = "none";
+          document.getElementById("loadingView").style.display = "block";
+          google.script.run.withSuccessHandler(onInitialDataLoaded).withFailureHandler(onServerError).getInitialData();
+        }, bekle);
+      } else {
+        title.innerText = "🔒 Sınav Sona Erdi";
+        text.innerText = "Bu sınavın süresi " + formatZaman(zaman.endMs) + " itibarıyla sona ermiştir. Sınav artık başlatılamaz.";
+      }
+    }
+
+    function onServerError(err) {
+      document.getElementById("loadingView").style.display = "none";
+      alert("Sunucu Bağlantı Hatası: " + (err.message || err));
+    }
+
+    function setupLoginView() {
+      document.getElementById("loadingView").style.display = "none";
+      document.getElementById("loginView").style.display = "block";
+
+      const select = document.getElementById("studentSelect");
+      select.innerHTML = '<option value="">-- Lütfen Kendinizi Seçiniz --</option>';
+      appState.students.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.no;
+        opt.textContent = `${s.name} (${s.no}) - Şube: ${s.sube}`;
+        select.appendChild(opt);
+      });
+
+      select.onchange = function() {
+        const btn = document.getElementById("btnStartRealExam");
+        btn.disabled = !select.value;
+      };
+
+      document.getElementById("btnStartRealExam").onclick = function() {
+        const selectedNo = select.value;
+        const student = appState.students.find(s => s.no === selectedNo);
+        if (student) {
+          appState.currentStudent = student;
+          document.getElementById("loginView").style.display = "none";
+          document.getElementById("loadingView").style.display = "block";
+          startExamForStudent(student);
+        }
+      };
+    }
+
+    function startExamForStudent(student) {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(onQuestionsReady)
+          .withFailureHandler(onServerError)
+          .sinavSorulariniHazirla(student.no);
+      } else {
+        // Yerel simülasyon soruları
+        setTimeout(() => {
+          onQuestionsReady([
+            { uniqueId: "1_0", module: 1, level: 0, pts: 6.25, title: "Word Deneme Sorusu", blanks: [{ id: 0, options: ["Doğru", "Yanlış"] }] },
+            { uniqueId: "2_0", module: 2, level: 1, pts: 6.25, title: "Excel Deneme Sorusu", blanks: [{ id: 0, options: [] }] }
+          ]);
+        }, 500);
+      }
+    }
+
+    function onQuestionsReady(questions) {
+      appState.questions = questions;
+      appState.examStartTime = new Date().toLocaleString("tr-TR");
+      appState.isExamActive = true;
+      appState.isSubmitting = false;
+      appState.tabViolationCount = 0;
+
+      document.getElementById("loadingView").style.display = "none";
+      document.getElementById("examView").style.display = "block";
+
+      initTimer(appState.duration);
+      renderQuestions(questions);
+    }
+
+    function initTimer(minutes) {
+      if (appState.timerInterval) clearInterval(appState.timerInterval);
+      appState.remainingSeconds = minutes * 60;
+      // Sınav penceresi bitişini aşmasın: kalan süre bitiş saatine kalan süreyle sınırlanır
+      if (appState.windowEndMs) {
+        const bitiseKalan = Math.floor((appState.windowEndMs - (Date.now() + appState.serverOffsetMs)) / 1000);
+        appState.remainingSeconds = Math.max(1, Math.min(appState.remainingSeconds, bitiseKalan));
+      }
+      const timerBox = document.getElementById("timerContainer");
+      timerBox.style.display = "flex";
+
+      updateTimerDisplay();
+      appState.timerInterval = setInterval(() => {
+        appState.remainingSeconds--;
+        updateTimerDisplay();
+        if (appState.remainingSeconds <= 0) {
+          clearInterval(appState.timerInterval);
+          alert("⏳ Sınav süreniz dolmuştur! Cevaplarınız otomatik olarak gönderiliyor.");
+          executeSubmitExam("Süre Dolması Nedeniyle Otomatik Gönderildi");
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(appState.remainingSeconds / 60);
+      const s = appState.remainingSeconds % 60;
+      const timerText = document.getElementById("timerText");
+      timerText.innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+      if (appState.remainingSeconds < 300) {
+        timerText.style.color = "#dc2626";
+      } else {
+        timerText.style.color = "var(--warning)";
+      }
+    }
+
+    function renderQuestions(questions) {
+      const container = document.getElementById("questionsContainer");
+      container.innerHTML = "";
+
+      questions.forEach((q, qIndex) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `q_card_${q.uniqueId}`;
+
+        const meta = document.createElement("div");
+        meta.className = "question-meta";
+        meta.innerHTML = `
+          <span class="question-tag">SORU ${qIndex + 1}</span>
+          <span style="font-weight: 700; color: #d97706;">${q.pts} Puan</span>
+        `;
+        card.appendChild(meta);
+
+        const textElem = document.createElement("div");
+        textElem.className = "question-text";
+        textElem.innerText = q.descriptions ? q.descriptions.map(d => d.text).join("\n") : (q.title || "");
+        card.appendChild(textElem);
+
+        if (q.hasCode && q.codeHTML) {
+          const codeBox = document.createElement("div");
+          codeBox.className = "code-container";
+          codeBox.innerText = q.codeHTML;
+          card.appendChild(codeBox);
+        }
+
+        (q.blanks || []).forEach(blank => {
+          const inputName = `q${q.uniqueId}_b${blank.id}`;
+          if (q.inputType === "radio" || (blank.options && blank.options.length > 0)) {
+            const optGroup = document.createElement("div");
+            optGroup.className = "option-group";
+            let opts = (blank.options && blank.options.length > 0) ? blank.options : ["Doğru", "Yanlış"];
+
+            opts.forEach((optText, oIdx) => {
+              const optId = `${inputName}_opt_${oIdx}`;
+              const item = document.createElement("label");
+              item.className = "option-item";
+              item.setAttribute("for", optId);
+              // Şık metni DOM üzerinden atanır: çift tırnak/< içeren formül şıkları HTML'e gömülünce kesiliyordu
+              const radio = document.createElement("input");
+              radio.type = "radio";
+              radio.id = optId;
+              radio.name = inputName;
+              radio.value = optText;
+              radio.onchange = updateProgressCounter;
+              const optLabel = document.createElement("span");
+              optLabel.className = "option-label";
+              optLabel.textContent = optText;
+              item.append(radio, optLabel);
+              optGroup.appendChild(item);
+            });
+            card.appendChild(optGroup);
+          } else {
+            const input = document.createElement("input");
+            input.type = "text";
+            input.className = "blank-input";
+            input.name = inputName;
+            input.placeholder = "Cevabınızı buraya yazınız...";
+            input.autocomplete = "off";
+            input.oninput = updateProgressCounter;
+            card.appendChild(input);
+          }
+        });
+
+        container.appendChild(card);
+      });
+
+      updateProgressCounter();
+    }
+
+    function getTotalBlanksCount() {
+      return appState.questions.reduce((sum, q) => sum + (q.blanks ? q.blanks.length : 1), 0);
+    }
+
+    function getAnsweredCount() {
+      let answered = 0;
+      appState.questions.forEach(q => {
+        (q.blanks || []).forEach(blank => {
+          const inputName = `q${q.uniqueId}_b${blank.id}`;
+          const inputs = document.getElementsByName(inputName);
+          if (inputs.length > 0) {
+            if (inputs[0].type === "radio") {
+              if (Array.from(inputs).some(r => r.checked)) answered++;
+            } else {
+              if (inputs[0].value.trim() !== "") answered++;
+            }
+          }
+        });
+      });
+      return answered;
+    }
+
+    function updateProgressCounter() {
+      const answered = getAnsweredCount();
+      const total = getTotalBlanksCount();
+      document.getElementById("answeredCounter").innerText = `${answered} / ${total} Soru Cevaplandı`;
+    }
+
+    // Sınavı Tamamla Butonuna Tıklandığında
+    function submitExam() {
+      if (appState.isSubmitting) return;
+
+      const answered = getAnsweredCount();
+      const total = getTotalBlanksCount();
+
+      // 2. Özellik: Sınavı kapatmadan önce veya erken sonlandırma uyarısı
+      if (answered < total) {
+        showSecurityModal({
+          title: "⚠️ SINAVI YARIM SONLANDIRMA UYARISI",
+          body: `Henüz tüm soruları cevaplamadınız (<strong>${answered} / ${total} Soru Cevaplandı</strong>).<br><br>
+                 <div style="background: #fffbeb; border: 1px solid #fde68a; padding: 12px; border-radius: 8px; color: #92400e; font-weight: 600;">
+                   ⚠️ Sınavı sonlandırırsanız bu şekilde (yarım olarak) sınav öğretim üyesine gönderilecektir. Onaylıyor musunuz?
+                 </div>`,
+          showCancel: true,
+          cancelText: "Vazgeç, Çözmeye Devam Et",
+          confirmText: "Evet, Sınavı Gönder",
+          confirmBtnClass: "btn btn-danger",
+          onConfirm: function() {
+            closeSecurityModal();
+            const reason = appState.isPractice 
+              ? `Deneme Modu: Erken/Yarım Sonlandırıldı (${answered}/${total} Soru)` 
+              : `Öğrenci Tarafından Erken/Yarım Sonlandırıldı (${answered}/${total} Soru)`;
+            executeSubmitExam(reason);
+          }
+        });
+      } else {
+        if (confirm("Sınavı tamamlamak ve cevaplarınızı göndermek istediğinize emin misiniz?")) {
+          executeSubmitExam("Normal Teslim");
+        }
+      }
+    }
+
+    // Sınav Gönderimini Yürüt
+    function executeSubmitExam(submissionReason) {
+      if (appState.isSubmitting) return;
+      appState.isSubmitting = true;
+      appState.isExamActive = false;
+      if (appState.timerInterval) clearInterval(appState.timerInterval);
+
+      document.getElementById("examView").style.display = "none";
+      document.getElementById("timerContainer").style.display = "none";
+      document.getElementById("loadingView").style.display = "block";
+      document.getElementById("loadingView").querySelector("h3").innerText = "Sınavınız Değerlendiriliyor...";
+
+      const userAnswers = {};
+      appState.questions.forEach(q => {
+        (q.blanks || []).forEach(blank => {
+          const inputName = `q${q.uniqueId}_b${blank.id}`;
+          const inputs = document.getElementsByName(inputName);
+          if (inputs.length > 0) {
+            if (inputs[0].type === "radio") {
+              const selected = Array.from(inputs).find(r => r.checked);
+              userAnswers[inputName] = selected ? selected.value : "";
+            } else {
+              userAnswers[inputName] = inputs[0].value.trim();
+            }
+          }
+        });
+      });
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler((res) => onExamEvaluated(res, submissionReason))
+          .withFailureHandler(onServerError)
+          .sinaviDegerlendir(appState.currentStudent, userAnswers, appState.examStartTime, submissionReason);
+      } else {
+        setTimeout(() => {
+          onExamEvaluated({
+            success: true,
+            totalScore: 75,
+            details: []
+          }, submissionReason);
+        }, 500);
+      }
+    }
+
+    function onExamEvaluated(result, submissionReason) {
+      document.getElementById("loadingView").style.display = "none";
+      document.getElementById("resultView").style.display = "block";
+
+      if (!result.success) {
+        alert("Hata: " + result.error);
+        return;
+      }
+
+      document.getElementById("totalScoreText").innerText = `${result.totalScore} / 100`;
+
+      // Deneme Modu Bilgilendirme Rozeti
+      const noticeBanner = document.getElementById("practiceNoticeBanner");
+      const noticeText = document.getElementById("practiceNoticeText");
+
+      if (appState.isPractice) {
+        document.getElementById("btnRestartPractice").style.display = "inline-flex";
+        document.getElementById("resultSubtitle").innerText = `Deneme Sınavı Sonucunuz (${submissionReason || 'Deneme'})`;
+
+        if (submissionReason && (submissionReason.includes("Yarım") || submissionReason.includes("İhlal") || submissionReason.includes("Erken"))) {
+          noticeBanner.style.display = "flex";
+          noticeText.innerHTML = `<strong>ℹ️ DENEME MODU BİLGİLENDİRMESİ:</strong> Gerçek sınavda sınavı erken sonlandırdığınızda veya 3 kural ihlali yaptığınızda sınavınız o anki haliyle doğrudan öğretim üyesine teslim edilir. Şu an Deneme Modunda olduğunuz için öğretim üyesine gönderim yapılmamıştır.`;
+        } else {
+          noticeBanner.style.display = "none";
+        }
+      } else {
+        document.getElementById("resultSubtitle").innerText = `Sınavınız teslim edildi [${submissionReason || 'Normal Teslim'}]. Sonuç belgeniz kayıt altına alındı.`;
+      }
+
+      const detailsContainer = document.getElementById("resultDetailsContainer");
+      detailsContainer.innerHTML = "<h3 style='margin-bottom: 16px;'>Cevap İncelemesi:</h3>";
+
+      (result.details || []).forEach((d, idx) => {
+        const item = document.createElement("div");
+        item.className = `review-item ${d.isCorrect || d.isPartial ? 'review-correct' : 'review-wrong'}`;
+        item.innerHTML = `
+          <div style="display:flex; justify-content:space-between; margin-bottom: 6px;">
+            <strong>Soru ${idx + 1} ${d.isCorrect ? '✅ Doğru (+'+d.score+' Puan)' : (d.isPartial ? '🟡 Kısmen Doğru (+'+d.score+' Puan)' : '❌ Yanlış (0 Puan)')}</strong>
+          </div>
+          <div style="font-size: 0.95rem;">
+            <span>Sizin Cevabınız: <code style="color: #2563eb; font-weight: 600;">${escapeHtml(d.uAns || "BOŞ")}</code></span>
+          </div>
+          ${!d.isCorrect ? `<div style="font-size: 0.95rem; margin-top: 4px; color: #16a34a;">Doğru Cevap: <b>${escapeHtml(d.eAns)}</b></div>` : ''}
+        `;
+        detailsContainer.appendChild(item);
+      });
+    }
+
+    function restartPractice() {
+      document.getElementById("resultView").style.display = "none";
+      document.getElementById("violationBadge").style.display = "none";
+      document.getElementById("loadingView").style.display = "block";
+      startExamForStudent(appState.currentStudent);
+    }
+  </script>
+</body>
+</html>

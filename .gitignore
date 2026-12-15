@@ -1,0 +1,14 @@
+# Gizli / öğrenci verisi / cevap anahtarı - GitHub'a ASLA yüklenmesin
+apps_script/Sorular.gs
+Sorular.gs
+TumSorular.json
+M*.json
+*_Yeni_Sorular.json
+Uretilen_Sinavlar/
+HOCA_MASTER_CEVAP_ANAHTARI.txt
+Elektronik_Sinav_Sorumluluk_Beyani*
+HAFIZA.md
+.agents/
+__pycache__/
+*.pyc
+desktop.ini
