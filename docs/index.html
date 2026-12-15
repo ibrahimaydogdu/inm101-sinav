@@ -179,6 +179,7 @@
       font-weight: 600;
       color: var(--primary);
     }
+    math { font-size: 1.15em; }
     .question-text {
       font-size: 1.05rem;
       font-weight: 500;
@@ -425,6 +426,7 @@
 
   <script src="config.js"></script>
   <script src="api.js"></script>
+  <script src="math.js"></script>
   <script>
     // Global Durum Değişkenleri
     let appState = {
@@ -768,7 +770,8 @@
 
         const textElem = document.createElement("div");
         textElem.className = "question-text";
-        textElem.innerText = q.descriptions ? q.descriptions.map(d => d.text).join("\n") : (q.title || "");
+        // $...$ içindeki denklemler MathML ile çizilir (math.js)
+        setRichText(textElem, q.descriptions ? q.descriptions.map(d => d.text).join("\n") : (q.title || ""));
         card.appendChild(textElem);
 
         if (q.hasCode && q.codeHTML) {
