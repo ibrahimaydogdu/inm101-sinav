@@ -413,7 +413,7 @@
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button class="btn btn-secondary btn-sm" onclick="loadDefaultTemplate()">
-              ⚡ Resmi 16 Soruluk Şablonu Yükle (100 Puan)
+              ⚡ Gerçek Sınav Şablonunu Yükle
             </button>
             <button class="btn btn-secondary btn-sm" onclick="loadQuickTemplate()">
               ⚡ 10 Soruluk Hızlı Şablon (100 Puan)
@@ -784,6 +784,7 @@
     };
 
     function onInitialDataLoaded(data) {
+      if (data && Array.isArray(data.defaultRules) && data.defaultRules.length > 0) appState.serverRules = data.defaultRules;
       // Sunucuda MOD=sinav ise gerçek sınav sayfasına yönlendir
       if (data && data.mod === "sinav") { location.replace("index.html"); return; }
       if (data.examName) appState.examName = data.examName;
@@ -908,6 +909,18 @@
 
     // Şablon 1: Resmi 16 Soruluk Şablon (%25 Kolay, %50 Orta, %25 Zor = 100 Puan)
     function loadDefaultTemplate() {
+      // Gerçek sınav şablonu (Sheet Ayarlar!B3) sunucudan gelir; gelmezse aşağıdaki yerel şablon kullanılır
+      if (appState.serverRules && appState.serverRules.length > 0) {
+        appState.activeRules = appState.serverRules.map(function (r) {
+          var c = Object.assign({}, r);
+          c.questionCount = Number(r.questionCount || r.count) || 1;
+          c.inputType = r.inputType || (r.type === "fill_in_the_blank" ? "text" : "radio");
+          return c;
+        });
+        document.getElementById("practiceDurationInput").value = appState.duration || 40;
+        renderRulesTable();
+        return;
+      }
       appState.activeRules = [
         // 4 Kolay (D/Y) -> 25 Puan
         { module: 1, level: 0, type: "true_false", questionCount: 2, pts: 6.25, inputType: "radio" },
