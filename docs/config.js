@@ -1,3 +1,3 @@
 // Apps Script "Web uygulaması" dağıtım URL'si (…/exec ile biter).
-window.API_URL = "https://script.google.com/macros/s/AKfycbyOsBeOJzy-mpjAw65UGGFfhXmW6e09Hi9RioQinYF2vvPPcOZIRyLtX4HIq9svJU1y9g/exec";
+window.API_URL = "https://script.google.com/macros/s/AKfycbwBInFi3b3KpbGvvvVue9yvk0oGbo7c0FR8u91KybQo62IOLqRJ8PR5mZCjK7IISkPqHw/exec";
 
