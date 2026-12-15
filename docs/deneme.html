@@ -936,17 +936,40 @@
       renderRulesTable();
     }
 
-    // Şablon 2: 10 Soruluk Hızlı Pratik (10 Soru x 10 Puan = 100 Puan)
+    // Şablon 2: 10 Soruluk Hızlı Pratik. Gerçek sınav şablonunun (Ayarlar!B3) 10 soruya ölçeklenmiş hali:
+    // her kuralın payı korunur (en büyük kalan yöntemi), 10 soru x 10 puan = 100, süre yarıya iner.
+    function buildQuickRules(rules, hedef) {
+      var toplam = rules.reduce(function (s, r) { return s + (Number(r.questionCount || r.count) || 1); }, 0);
+      var kotalar = rules.map(function (r, i) {
+        var q = (Number(r.questionCount || r.count) || 1) * hedef / toplam;
+        return { i: i, taban: Math.floor(q), kesir: q - Math.floor(q) };
+      });
+      var kalan = hedef - kotalar.reduce(function (s, k) { return s + k.taban; }, 0);
+      kotalar.slice().sort(function (x, y) { return (y.kesir - x.kesir) || (x.i - y.i); })
+        .slice(0, kalan).forEach(function (k) { k.taban++; });
+      var sonuc = [];
+      kotalar.forEach(function (k) {
+        if (k.taban < 1) return;
+        var r = Object.assign({}, rules[k.i]);
+        r.questionCount = k.taban;
+        r.pts = 100 / hedef;
+        r.inputType = r.inputType || (r.type === "fill_in_the_blank" ? "text" : "radio");
+        sonuc.push(r);
+      });
+      return sonuc;
+    }
+
     function loadQuickTemplate() {
-      appState.activeRules = [
-        { module: 1, level: 0, type: "true_false", questionCount: 2, pts: 10, inputType: "radio" },
-        { module: 2, level: 0, type: "true_false", questionCount: 2, pts: 10, inputType: "radio" },
-        { module: 1, level: 1, type: "fill_in_the_blank", questionCount: 2, pts: 10, inputType: "text" },
-        { module: 2, level: 1, type: "fill_in_the_blank", questionCount: 2, pts: 10, inputType: "text" },
-        { module: 1, level: 2, type: "multiple_choice", questionCount: 1, pts: 10, inputType: "radio" },
-        { module: 2, level: 2, type: "multiple_choice", questionCount: 1, pts: 10, inputType: "radio" }
+      var kaynak = (appState.serverRules && appState.serverRules.length > 0) ? appState.serverRules : [
+        { module: 1, level: 0, type: "true_false", questionCount: 2, pts: 6.25, inputType: "radio" },
+        { module: 2, level: 0, type: "true_false", questionCount: 2, pts: 6.25, inputType: "radio" },
+        { module: 1, level: 1, type: "fill_in_the_blank", questionCount: 4, pts: 6.25, inputType: "text" },
+        { module: 2, level: 1, type: "fill_in_the_blank", questionCount: 4, pts: 6.25, inputType: "text" },
+        { module: 1, level: 2, type: "multiple_choice", questionCount: 2, pts: 6.25, inputType: "radio" },
+        { module: 2, level: 2, type: "multiple_choice", questionCount: 2, pts: 6.25, inputType: "radio" }
       ];
-      document.getElementById("practiceDurationInput").value = 20;
+      appState.activeRules = buildQuickRules(kaynak, 10);
+      document.getElementById("practiceDurationInput").value = Math.max(5, Math.round((appState.duration || 40) / 2));
       renderRulesTable();
     }
 
