@@ -952,7 +952,7 @@
         if (k.taban < 1) return;
         var r = Object.assign({}, rules[k.i]);
         r.questionCount = k.taban;
-        r.pts = 100 / hedef;
+        r.pts = (100 / hedef) / (Number(r.blankCount) || 1);
         r.inputType = r.inputType || (r.type === "fill_in_the_blank" ? "text" : "radio");
         sonuc.push(r);
       });
@@ -987,7 +987,7 @@
         appState.activeRules.forEach((rule, idx) => {
           const count = rule.questionCount;
           const pts = rule.pts;
-          const subtotal = Math.round(count * pts * 100) / 100;
+          const subtotal = Math.round(count * pts * (Number(rule.blankCount) || 1) * 100) / 100;
 
           totalQuestions += count;
           totalScore += subtotal;
@@ -1052,7 +1052,7 @@
 
       // 2. Puan 100 kontrolü
       let totalScore = 0;
-      appState.activeRules.forEach(r => totalScore += (r.questionCount * r.pts));
+      appState.activeRules.forEach(r => totalScore += (r.questionCount * r.pts * (Number(r.blankCount) || 1)));
       totalScore = Math.round(totalScore * 100) / 100;
 
       if (Math.abs(totalScore - 100) >= 0.01) {
